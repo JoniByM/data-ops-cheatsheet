@@ -6,23 +6,23 @@
 
 ## 📑 Table of Contents / Tabla de Contenido
 
-1. [Python + `pandas` (Data Cleaning & KPIs / Limpieza y KPIs)](#1-python--pandas-data-cleaning--kpis--limpieza-y-kpis)
+ 1. [Python + `pandas` (Data Cleaning & KPIs / Limpieza y KPIs)](#1-python--pandas-data-cleaning--kpis--limpieza-y-kpis)
 
-2. [SQL / SQLite (Queries & Window Functions / Consultas y Ventanas)](#2-sql--sqlite-queries--window-functions--consultas-y-ventanas)
+ 2. [SQL / SQLite (Queries & Window Functions / Consultas y Ventanas)](#2-sql--sqlite-queries--window-functions--consultas-y-ventanas)
 
-3. [Power BI (Essential DAX / Medidas DAX Esenciales)](#3-power-bi-essential-dax--medidas-dax-esenciales)
+ 3. [Power BI (Essential DAX / Medidas DAX Esenciales)](#3-power-bi-essential-dax--medidas-dax-esenciales)
 
-4. [Continuous Improvement & Ops Formulas / Fórmulas de Mejora Continua](#4-continuous-improvement--ops-formulas--fórmulas-de-mejora-continua)
+ 4. [Continuous Improvement & Ops Formulas / Fórmulas de Mejora Continua](#4-continuous-improvement--ops-formulas--fórmulas-de-mejora-continua)
 
-5. [Git & GitHub Daily Workflow / Flujo Diario](#5-git--github-daily-workflow--flujo-diario)
+ 5. [Git & GitHub Daily Workflow / Flujo Diario](#5-git--github-daily-workflow--flujo-diario)
 
-6. [Machine Learning (`scikit-learn`) — Business Scenarios](#6-machine-learning-scikit-learn--business-scenarios)
+ 6. [Machine Learning (`scikit-learn`) — Business Scenarios](#6-machine-learning-scikit-learn--business-scenarios)
 
-7. [Inferential Statistics & Optimization (`scipy`) — Business Decisions](#7-inferential-statistics--optimization-scipy--business-decisions)
+ 7. [Inferential Statistics & Optimization (`scipy`) — Business Decisions](#7-inferential-statistics--optimization-scipy--business-decisions)
 
-8. [Object-Oriented Programming (POO / OOP) — Operational Modeling](#8-object-oriented-programming-poo--oop--operational-modeling)
+ 8. [Object-Oriented Programming (POO / OOP) — Operational Modeling](#8-object-oriented-programming-poo--oop--operational-modeling)
 
-9. [Quick Tool-Selection Matrix / Guía Rápida de Herramientas](#9-quick-tool-selection-matrix--guía-rápida-de-herramientas)
+ 9. [Quick Tool-Selection Matrix / Guía Rápida de Herramientas](#9-quick-tool-selection-matrix--guía-rápida-de-herramientas)
 
 10. [SQL — Table Creation & Relational Schema (DDL)](#10-sql--creación-de-tablas-y-esquema-relacional-ddl)
 
@@ -69,6 +69,7 @@ with pd.ExcelWriter("reporte_kpis.xlsx", engine="openpyxl") as writer:
     resumen.to_excel(writer, sheet_name="Resumen_KPIs", index=False)
     df_filtrado.to_excel(writer, sheet_name="Detalle_Retrasos", index=False)
 
+
 ```
 
 ## 2. SQL / SQLite (Queries & Window Functions / Consultas y Ventanas)
@@ -113,7 +114,35 @@ SELECT
           / LAG(ventas_mes) OVER (ORDER BY mes), 2) AS var_pct_mom
 FROM resumen_mensual;
 
+-- 4. INNER JOIN: Join orders with customer data (matches only)
+--    Cruzar órdenes con datos de clientes (solo coincidencias)
+SELECT
+    o.id_orden,
+    c.nombre AS cliente,
+    c.region,
+    o.cantidad_pedida,
+    o.retraso_dias
+FROM ordenes o
+INNER JOIN clientes c
+    ON o.id_cliente = c.id_cliente
+WHERE o.retraso_dias > 0;
+
+-- 5. LEFT JOIN: All customers and their orders (includes customers WITHOUT orders)
+--    Todos los clientes y sus órdenes (incluye clientes SIN pedidos)
+SELECT
+    c.id_cliente,
+    c.nombre AS cliente,
+    COUNT(o.id_orden) AS total_ordenes,
+    COALESCE(SUM(o.costo), 0) AS costo_total
+FROM clientes c
+LEFT JOIN ordenes o
+    ON c.id_cliente = o.id_cliente
+GROUP BY c.id_cliente, c.nombre
+ORDER BY total_ordenes DESC;
 ```
+
+* **`INNER JOIN`:** **EN:** Returns only rows that exist in **both** tables. / **ES:** Devuelve únicamente las filas que existen en **ambas** tablas.
+* **`LEFT JOIN`:** **EN:** Keeps **all** rows from the left table (`clientes`), even if there are no matching records in the right table (`ordenes`). Using `COALESCE(..., 0)` prevents `NULL` values in KPIs. / **ES:** Mantiene **todas** las filas de la tabla izquierda (`clientes`), aunque no tengan registros en la tabla derecha (`ordenes`). Usar `COALESCE(..., 0)` evita que queden valores `NULL` en los KPIs.
 
 ## 3. Power BI (Essential DAX / Medidas DAX Esenciales)
 
@@ -136,6 +165,7 @@ VAR VentasAnt = CALCULATE(SUM(ventas[monto]), SAMEPERIODLASTYEAR(Calendario[Fech
 RETURN
     DIVIDE(VentasActual - VentasAnt, VentasAnt, 0)
 
+
 ```
 
 ## 4. Continuous Improvement & Ops Formulas / Fórmulas de Mejora Continua
@@ -155,6 +185,7 @@ git status                         # check modified files / ver archivos modific
 git add .                          # stage all changes / preparar todos los cambios
 git commit -m "feat: add kpi sql"  # save checkpoint / guardar punto de control
 git push origin main               # upload to GitHub / subir a GitHub
+
 
 ```
 
@@ -203,6 +234,7 @@ print("ROC-AUC Score:", round(roc_auc_score(y_test, y_prob), 4))
 cv_scores = cross_val_score(modelo, X, y, cv=5, scoring="roc_auc")
 print("CV ROC-AUC Mean:", round(cv_scores.mean(), 4))
 
+
 ```
 
 > **Portfolio Tip:** On imbalanced datasets (e.g., only 5% of shipments fail), *Accuracy* is misleading. Prioritize **Recall** (catching risky orders), **Precision** (avoiding costly false alarms), and **ROC-AUC**.
@@ -245,6 +277,7 @@ bounds = [(40, None), (30, None)]  # Minimum demand per route / Demanda mínima
 
 res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
 print("Optimal allocation [route1, route2]:", res.x, "| Min cost:", res.fun)
+
 
 ```
 
@@ -299,6 +332,7 @@ enviado = lote.despachar(40)      # Returns 40; 60 remaining in lot
 camion = Furgon(id_furgon="FURG-01", capacidad_max_kg=500.0)
 aceptado = camion.cargar(200.0)   # True (40 * 5 kg)
 
+
 ```
 
 ## 9. Quick Tool-Selection Matrix / Guía Rápida de Herramientas
@@ -318,7 +352,7 @@ aceptado = camion.cargar(200.0)   # True (40 * 5 kg)
 
 * **Cuándo aplicarlo:** Al iniciar cualquier proyecto con SQLite o PostgreSQL (como tu `schema.sql` en `banco-alimentos-dispatch`) para asegurar integridad referencial entre tus entidades de negocio.
 
-```sql
+```
 -- 1. Crear tabla de Clientes / Sedes (Entidad padre)
 CREATE TABLE IF NOT EXISTS clientes (
     id_cliente INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -352,6 +386,7 @@ WHERE id_orden = 1;
 
 -- 5. Agregar una nueva columna sin borrar datos
 ALTER TABLE ordenes ADD COLUMN estado TEXT DEFAULT 'PENDIENTE';
+
 ```
 
 > **Regla de oro:** Antes de ejecutar un `UPDATE` o `DELETE`, haz primero un `SELECT` con el mismo `WHERE` para confirmar exactamente qué filas vas a tocar.
@@ -361,15 +396,20 @@ ALTER TABLE ordenes ADD COLUMN estado TEXT DEFAULT 'PENDIENTE';
 **¿Qué hace?** Convierte una carpeta local de tu PC (en VS Code) en un repositorio profesional visible en tu portafolio de GitHub.
 
 ### Paso 1: Crear el repositorio en la web
+
 1. Entra a **github.com** → botón verde **New**.
+
 2. Ponle un nombre claro en minúsculas y con guiones (ej. `supply-chain-otif-analysis`).
+
 3. Déjalo en **Public** y **NO** marques ninguna casilla extra si ya tienes archivos en tu PC.
+
 4. Dale a **Create repository** y copia la URL (ej. `https://github.com/tu-usuario/supply-chain-otif-analysis.git`).
 
 ### Paso 2: Subir tu carpeta local desde la terminal de VS Code
+
 Abre la terminal en la raíz de tu proyecto (`Ctrl + Ñ`) y ejecuta:
 
-```bash
+```
 # 1. Inicializar Git en tu carpeta (solo la primera vez)
 git init
 
@@ -387,18 +427,24 @@ git remote add origin https://github.com/tu-usuario/nombre-de-tu-repo.git
 
 # 6. Subir los archivos a GitHub
 git push -u origin main
+
 ```
 
 ### Paso 3: Actualizaciones futuras (tu flujo diario)
+
 Cada vez que agregues código, un gráfico o actualices el `README.md`, solo necesitas estos 3 comandos:
 
-```bash
+```
 git add .
 git commit -m "feat: add power bi dashboard preview"
 git push
+
 ```
 
 ### Checklist rápido antes del `git push`
+
 * **`.gitignore` listo:** Que ignore `__pycache__/`, `.venv/`, `data/*.db` y `data/*.xlsx` si son archivos pesados o generados.
+
 * **`requirements.txt` actualizado:** `pip freeze > requirements.txt` (o lista solo las librerías que usas: `pandas`, `openpyxl`, `scikit-learn`, `scipy`).
+
 * **Capturas en `assets/`:** Enlaza imágenes dentro de tu `README.md` así: `![Dashboard Preview](assets/dashboard_preview.png)`.
