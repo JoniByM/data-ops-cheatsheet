@@ -4,25 +4,33 @@
 >
 > **ES:** Guía de referencia rápida, práctica y bilingüe diseñada para proyectos de **Ingeniería Industrial, Analítica de Datos y Mejora Continua (Lean Six Sigma / DMAIC)**. Pensada para agilizar la limpieza de datos, el cálculo de KPIs, la visualización en Power BI, la validación estadística, el aprendizaje automático, el modelado orientado a objetos y el control de versiones.
 
----
-
 ## 📑 Table of Contents / Tabla de Contenido
 
 1. [Python + `pandas` (Data Cleaning & KPIs / Limpieza y KPIs)](#1-python--pandas-data-cleaning--kpis--limpieza-y-kpis)
+
 2. [SQL / SQLite (Queries & Window Functions / Consultas y Ventanas)](#2-sql--sqlite-queries--window-functions--consultas-y-ventanas)
+
 3. [Power BI (Essential DAX / Medidas DAX Esenciales)](#3-power-bi-essential-dax--medidas-dax-esenciales)
+
 4. [Continuous Improvement & Ops Formulas / Fórmulas de Mejora Continua](#4-continuous-improvement--ops-formulas--fórmulas-de-mejora-continua)
+
 5. [Git & GitHub Daily Workflow / Flujo Diario](#5-git--github-daily-workflow--flujo-diario)
+
 6. [Machine Learning (`scikit-learn`) — Business Scenarios](#6-machine-learning-scikit-learn--business-scenarios)
+
 7. [Inferential Statistics & Optimization (`scipy`) — Business Decisions](#7-inferential-statistics--optimization-scipy--business-decisions)
+
 8. [Object-Oriented Programming (POO / OOP) — Operational Modeling](#8-object-oriented-programming-poo--oop--operational-modeling)
+
 9. [Quick Tool-Selection Matrix / Guía Rápida de Herramientas](#9-quick-tool-selection-matrix--guía-rápida-de-herramientas)
 
----
+10. [SQL — Table Creation & Relational Schema (DDL)](#10-sql--creación-de-tablas-y-esquema-relacional-ddl)
+
+11. [Quick Guide to Uploading Projects to GitHub (From Scratch)](#11-guía-rápida-para-subir-proyectos-a-github-desde-cero)
 
 ## 1. Python + `pandas` (Data Cleaning & KPIs / Limpieza y KPIs)
 
-```python
+```
 import pandas as pd
 
 # --- LOAD & QUICK EXPLORATION / CARGA Y EXPLORACIÓN RÁPIDA ---
@@ -60,16 +68,15 @@ df_final = df.merge(df_clientes, on="id_cliente", how="left")
 with pd.ExcelWriter("reporte_kpis.xlsx", engine="openpyxl") as writer:
     resumen.to_excel(writer, sheet_name="Resumen_KPIs", index=False)
     df_filtrado.to_excel(writer, sheet_name="Detalle_Retrasos", index=False)
-```
 
----
+```
 
 ## 2. SQL / SQLite (Queries & Window Functions / Consultas y Ventanas)
 
 > **EN:** SQL is typically the #1 technical filter in remote Data & Operations Analyst interviews.
 > **ES:** SQL suele ser el filtro técnico #1 en entrevistas remotas de Analista de Datos y Operaciones.
 
-```sql
+```
 -- 1. CTE (WITH) + CONDITIONAL AGGREGATION / AGREGACIÓN CONDICIONAL (OTIF KPI)
 WITH base_ordenes AS (
     SELECT
@@ -105,13 +112,12 @@ SELECT
     ROUND((ventas_mes - LAG(ventas_mes) OVER (ORDER BY mes)) * 100.0
           / LAG(ventas_mes) OVER (ORDER BY mes), 2) AS var_pct_mom
 FROM resumen_mensual;
-```
 
----
+```
 
 ## 3. Power BI (Essential DAX / Medidas DAX Esenciales)
 
-```dax
+```
 -- Base metric / Métrica base
 Total Ordenes = COUNTROWS(ordenes)
 
@@ -129,42 +135,40 @@ VAR VentasActual = SUM(ventas[monto])
 VAR VentasAnt = CALCULATE(SUM(ventas[monto]), SAMEPERIODLASTYEAR(Calendario[Fecha]))
 RETURN
     DIVIDE(VentasActual - VentasAnt, VentasAnt, 0)
-```
 
----
+```
 
 ## 4. Continuous Improvement & Ops Formulas / Fórmulas de Mejora Continua
 
-| Metric / Métrica | Formula / Fórmula | Business Goal / Objetivo de Negocio |
-| :--- | :--- | :--- |
-| **OTIF** (*On-Time In-Full*) | $\frac{\text{Órdenes a tiempo y completas}}{\text{Total de órdenes}} \times 100$ | Delivery reliability / Confiabilidad logística |
-| **Cycle Time** (*Tiempo de Ciclo*) | $\text{Fecha/Hora Fin} - \text{Fecha/Hora Inicio}$ | Measure process speed / Medir velocidad del proceso |
-| **Process Capability ($C_p$)** | $C_p = \frac{\text{LSE} - \text{LIE}}{6\sigma}$ | Potential spread vs. tolerance / Variación potencial |
-| **Process Capability ($C_{pk}$)** | $C_{pk} = \min\left(\frac{\text{LSE} - \mu}{3\sigma},\ \frac{\mu - \text{LIE}}{3\sigma}\right)$ | Actual centering + spread (target $\ge 1.33$) / Variación real y centrado |
-| **Pareto Principle (80/20)** | Sort descending + cumulative % / Orden descendente + % acumulado | Prioritize top ~20% causes driving ~80% defects/delays |
-
----
+| Metric / Métrica | Formula / Fórmula | Business Goal / Objetivo de Negocio | 
+| ----- | ----- | ----- | 
+| **OTIF** (*On-Time In-Full*) | $\frac{\text{Órdenes a tiempo y completas}}{\text{Total de órdenes}} \times 100$ | Delivery reliability / Confiabilidad logística | 
+| **Cycle Time** (*Tiempo de Ciclo*) | $\text{Fecha/Hora Fin} - \text{Fecha/Hora Inicio}$ | Measure process speed / Medir velocidad del proceso | 
+| **Process Capability (**$C_p$**)** | $C_p = \frac{\text{LSE} - \text{LIE}}{6\sigma}$ | Potential spread vs. tolerance / Variación potencial | 
+| **Process Capability (**$C_{pk}$**)** | $C_{pk} = \min\left(\frac{\text{LSE} - \mu}{3\sigma},\ \frac{\mu - \text{LIE}}{3\sigma}\right)$ | Actual centering + spread (target $\ge 1.33$) / Variación real y centrado | 
+| **Pareto Principle (80/20)** | Sort descending + cumulative % / Orden descendente + % acumulado | Prioritize top \~20% causes driving \~80% defects/delays | 
 
 ## 5. Git & GitHub Daily Workflow / Flujo Diario
 
-```bash
+```
 git status                         # check modified files / ver archivos modificados
 git add .                          # stage all changes / preparar todos los cambios
 git commit -m "feat: add kpi sql"  # save checkpoint / guardar punto de control
 git push origin main               # upload to GitHub / subir a GitHub
+
 ```
 
 > **Tip (`.gitignore`):** Always exclude heavy or auto-generated files such as `data/*.db`, `data/*.xlsx`, `__pycache__/`, and `.venv/`.
 
----
-
 ## 6. Machine Learning (`scikit-learn`) — Business Scenarios
 
 * **What it does / ¿Qué hace?:** Moves from describing past events to predicting future outcomes (e.g., customer churn, late deliveries, defective batches).
+
 * **When to apply / ¿Cuándo aplicarlo?:** When you have historical labeled data (e.g., `es_tardio = 1` or `0`) and need to prioritize resources, trigger risk alerts, or segment operations.
+
 * **How it works / ¿Cómo funciona?:** Splits data into *train* and *test* sets so the model learns patterns without "cheating" (preventing *overfitting* / *data leakage*), then evaluates generalization on unseen data.
 
-```python
+```
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.preprocessing import StandardScaler
 from sklearn.ensemble import RandomForestClassifier
@@ -198,21 +202,24 @@ print("ROC-AUC Score:", round(roc_auc_score(y_test, y_prob), 4))
 # --- 5. CROSS-VALIDATION (5-Fold stability check) ---
 cv_scores = cross_val_score(modelo, X, y, cv=5, scoring="roc_auc")
 print("CV ROC-AUC Mean:", round(cv_scores.mean(), 4))
+
 ```
 
 > **Portfolio Tip:** On imbalanced datasets (e.g., only 5% of shipments fail), *Accuracy* is misleading. Prioritize **Recall** (catching risky orders), **Precision** (avoiding costly false alarms), and **ROC-AUC**.
 
----
-
 ## 7. Inferential Statistics & Optimization (`scipy`) — Business Decisions
 
 * **What it does / ¿Qué hace?:** Replaces guesswork with statistical certainty and solves constrained resource-allocation problems.
+
 * **When to apply / ¿Cuándo aplicarlo?:**
+
   * **t-test:** Verify if a new supplier, route, or DMAIC improvement *truly* reduced cycle time vs. random chance.
-  * **Chi-square ($\chi^2$):** Check if defect rates depend on a specific shift, machine, or region.
+
+  * **Chi-square (**$\chi^2$**):** Check if defect rates depend on a specific shift, machine, or region.
+
   * **Linear Optimization (`linprog`):** Minimize transport costs or maximize profit subject to capacity/demand constraints.
 
-```python
+```
 from scipy import stats
 from scipy.optimize import linprog
 
@@ -238,17 +245,18 @@ bounds = [(40, None), (30, None)]  # Minimum demand per route / Demanda mínima
 
 res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, method="highs")
 print("Optimal allocation [route1, route2]:", res.x, "| Min cost:", res.fun)
-```
 
----
+```
 
 ## 8. Object-Oriented Programming (POO / OOP) — Operational Modeling
 
 * **What it does / ¿Qué hace?:** Models real-world business entities (customers, orders, trucks, inventory lots) as **objects** holding their own data (*attributes*) and rules (*methods*).
+
 * **When to apply / ¿Cuándo aplicarlo?:** When sequential scripts filled with `if/else` become hard to maintain; ideal for **operations simulators, FEFO/FIFO dispatch engines, inventory control, and scalable pipelines**.
+
 * **How it works / ¿Cómo funciona?:** Define a **Class** (blueprint) and create **Instances** (real objects) that interact while automatically enforcing business constraints.
 
-```python
+```
 from datetime import date
 
 class LoteInventario:
@@ -290,17 +298,107 @@ enviado = lote.despachar(40)      # Returns 40; 60 remaining in lot
 
 camion = Furgon(id_furgon="FURG-01", capacidad_max_kg=500.0)
 aceptado = camion.cargar(200.0)   # True (40 * 5 kg)
-```
 
----
+```
 
 ## 9. Quick Tool-Selection Matrix / Guía Rápida de Herramientas
 
-| Business Scenario / Situación del Negocio | Recommended Tool / Herramienta |
-| :--- | :--- |
-| "Clean messy data and build a monthly report" | `pandas` + `openpyxl` + `Power BI` |
-| "What is our OTIF or Top 5 products by region?" | `SQL` (CTEs, `JOIN`, `ROW_NUMBER`) |
-| "Did this process change truly work or was it random?" | `scipy.stats` (`ttest_ind`, `chi2_contingency`) |
-| "What is the cheapest route respecting capacity?" | `scipy.optimize.linprog` |
-| "Which customers or orders are at risk next month?" | `scikit-learn` (Classification + ROC-AUC) |
-| "Simulate daily inventory and fleet dispatch rules" | **OOP / POO** (Classes encapsulating business rules) |
+| Business Scenario / Situación del Negocio | Recommended Tool / Herramienta | 
+| ----- | ----- | 
+| "Clean messy data and build a monthly report" | `pandas` + `openpyxl` + `Power BI` | 
+| "What is our OTIF or Top 5 products by region?" | `SQL` (CTEs, `JOIN`, `ROW_NUMBER`) | 
+| "Did this process change truly work or was it random?" | `scipy.stats` (`ttest_ind`, `chi2_contingency`) | 
+| "What is the cheapest route respecting capacity?" | `scipy.optimize.linprog` | 
+| "Which customers or orders are at risk next month?" | `scikit-learn` (Classification + ROC-AUC) | 
+| "Simulate daily inventory and fleet dispatch rules" | **OOP / POO** (Classes encapsulating business rules) | 
+
+## 10. SQL — Creación de Tablas y Esquema Relacional (DDL)
+
+**¿Qué hace?** Define la estructura de tu base de datos antes de insertar datos: tipos de columna, llaves primarias (*Primary Keys*), llaves foráneas (*Foreign Keys*) y reglas para evitar datos inválidos (`NOT NULL`, `CHECK`).
+
+* **Cuándo aplicarlo:** Al iniciar cualquier proyecto con SQLite o PostgreSQL (como tu `schema.sql` en `banco-alimentos-dispatch`) para asegurar integridad referencial entre tus entidades de negocio.
+
+```sql
+-- 1. Crear tabla de Clientes / Sedes (Entidad padre)
+CREATE TABLE IF NOT EXISTS clientes (
+    id_cliente INTEGER PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    region TEXT NOT NULL,
+    prioridad INTEGER DEFAULT 1 CHECK (prioridad BETWEEN 1 AND 5)
+);
+
+-- 2. Crear tabla de Órdenes (Entidad hija con Foreign Key)
+CREATE TABLE IF NOT EXISTS ordenes (
+    id_orden INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_cliente INTEGER NOT NULL,
+    fecha_pedido DATE NOT NULL,
+    fecha_entrega DATE,
+    cantidad_pedida INTEGER NOT NULL CHECK (cantidad_pedida > 0),
+    cantidad_entregada INTEGER DEFAULT 0,
+    retraso_dias INTEGER DEFAULT 0,
+    costo REAL CHECK (costo >= 0),
+    FOREIGN KEY (id_cliente) REFERENCES clientes (id_cliente)
+);
+
+-- 3. Insertar registros de prueba
+INSERT INTO clientes (nombre, region, prioridad)
+VALUES ('Sede Norte', 'Cundinamarca', 1),
+       ('Sede Centro', 'Bogota', 2);
+
+-- 4. Actualizar un registro existente (SIEMPRE usa WHERE)
+UPDATE ordenes
+SET cantidad_entregada = 50, retraso_dias = 0
+WHERE id_orden = 1;
+
+-- 5. Agregar una nueva columna sin borrar datos
+ALTER TABLE ordenes ADD COLUMN estado TEXT DEFAULT 'PENDIENTE';
+```
+
+> **Regla de oro:** Antes de ejecutar un `UPDATE` o `DELETE`, haz primero un `SELECT` con el mismo `WHERE` para confirmar exactamente qué filas vas a tocar.
+
+## 11. Guía Rápida para Subir Proyectos a GitHub (Desde Cero)
+
+**¿Qué hace?** Convierte una carpeta local de tu PC (en VS Code) en un repositorio profesional visible en tu portafolio de GitHub.
+
+### Paso 1: Crear el repositorio en la web
+1. Entra a **github.com** → botón verde **New**.
+2. Ponle un nombre claro en minúsculas y con guiones (ej. `supply-chain-otif-analysis`).
+3. Déjalo en **Public** y **NO** marques ninguna casilla extra si ya tienes archivos en tu PC.
+4. Dale a **Create repository** y copia la URL (ej. `https://github.com/tu-usuario/supply-chain-otif-analysis.git`).
+
+### Paso 2: Subir tu carpeta local desde la terminal de VS Code
+Abre la terminal en la raíz de tu proyecto (`Ctrl + Ñ`) y ejecuta:
+
+```bash
+# 1. Inicializar Git en tu carpeta (solo la primera vez)
+git init
+
+# 2. Preparar todos los archivos (respeta tu .gitignore)
+git add .
+
+# 3. Guardar el primer punto de control (commit)
+git commit -m "feat: initial project structure and analysis"
+
+# 4. Asegurar que la rama principal se llame 'main'
+git branch -M main
+
+# 5. Conectar tu carpeta local con tu repo en GitHub
+git remote add origin https://github.com/tu-usuario/nombre-de-tu-repo.git
+
+# 6. Subir los archivos a GitHub
+git push -u origin main
+```
+
+### Paso 3: Actualizaciones futuras (tu flujo diario)
+Cada vez que agregues código, un gráfico o actualices el `README.md`, solo necesitas estos 3 comandos:
+
+```bash
+git add .
+git commit -m "feat: add power bi dashboard preview"
+git push
+```
+
+### Checklist rápido antes del `git push`
+* **`.gitignore` listo:** Que ignore `__pycache__/`, `.venv/`, `data/*.db` y `data/*.xlsx` si son archivos pesados o generados.
+* **`requirements.txt` actualizado:** `pip freeze > requirements.txt` (o lista solo las librerías que usas: `pandas`, `openpyxl`, `scikit-learn`, `scipy`).
+* **Capturas en `assets/`:** Enlaza imágenes dentro de tu `README.md` así: `![Dashboard Preview](assets/dashboard_preview.png)`.
